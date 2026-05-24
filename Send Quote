@@ -1,0 +1,73 @@
+void automation.sendQuote()
+{
+quoteId = 7264727000000923001;
+// Get quote record
+quoteDetails = zoho.crm.getRecordById("Quotes",quoteId);
+// info quoteDetails;
+contactEmail = "";
+if(quoteDetails.get("Contact_Name") != null && quoteDetails.get("Deal_Name") != null)
+{
+	contactId = quoteDetails.get("Contact_Name").get("id");
+	contactDetails = zoho.crm.getRecordById("Contacts",contactId);
+  // Get contact email
+	contactEmail = contactDetails.get("Email");
+	contactName = contactDetails.get("Full_Name");
+	// 
+	// 
+	// Inventory Template ID
+	inventoryTemplateId = "7264727000000732981";
+	inventoryTemplateName = "Quote.pdf";
+	// 
+	// Prepare Email Data
+	fromMap = Map();
+	fromMap.put("user_name",zoho.loginuser);
+	fromMap.put("email",zoho.loginuserid);
+	// 
+	toMap = Map();
+	toMap.put("user_name",contactName);
+	toMap.put("email",contactEmail);
+	// 
+	toList = List();
+	toList.add(toMap);
+	// 
+	//Inventory Details
+	templateMap = Map();
+	templateMap.put("id",inventoryTemplateId);
+	templateMap.put("name",inventoryTemplateName);
+	// 
+	inventoryMap = Map();
+	inventoryMap.put("inventory_template",templateMap);
+	inventoryMap.put("paper_type","A4");
+	inventoryMap.put("view_type","portrait");
+	// 
+	//Email Data
+	dataMap = Map();
+	dataMap.put("from",fromMap);
+	dataMap.put("to",toList);
+	dataMap.put("subject","Testing Send Mail API");
+	content = "<h2>Hello ${Quotes.Contact_Name},</h2><p>Thank you for your interest in our services. Please find your quote attached for review.</p><p>Quote Number: <b>${Quotes.Quote_Number}</b><br>Subject: <b>${Quotes.Subject}</b></p><p>Kindly review the quote and choose one of the options below.</p><br><table><tr><td><a href='https://yourdomain.com/approve_quote?quote_id=${Quotes.id}' style='background-color:#28a745;color:white;padding:12px 24px;text-decoration:none;border-radius:5px;font-weight:bold;display:inline-block;'>Approve Quote</a></td><td style='width:20px;'></td><td><a href='https://yourdomain.com/reject_quote?quote_id=${Quotes.id}' style='background-color:#dc3545;color:white;padding:12px 24px;text-decoration:none;border-radius:5px;font-weight:bold;display:inline-block;'>Reject Quote</a></td></tr></table><br><p>If you have any questions, feel free to reply to this email.</p><p>Best Regards,<br>AYUSH PATEL</p>";
+	dataMap.put("content",content);
+	dataMap.put("mail_format","html");
+	dataMap.put("inventory_details",inventoryMap);
+	// 
+	dataList = List();
+	dataList.add(dataMap);
+	// 
+	param = Map();
+	param.put("data",dataList);
+	// 
+	response = invokeurl
+	[
+		url :"https://www.zohoapis.com/crm/v8/Quotes/" + quoteId + "/actions/send_mail"
+		type :POST
+		parameters:param.toString()
+		connection:"crm_oauth_connection"
+	];
+	// info response;
+	if(response.containKey("data") && response.get("data").get(0).get("code") == "SUCCESS")
+	{
+		info "Email sent successfully!";
+	}
+}
+//
+}
